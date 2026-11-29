@@ -13,6 +13,8 @@
   --panel: #111514;
   --accent: #b8ee68;
   --radius: 0.625rem;
+  --font-geist-sans: Arial, Helvetica, sans-serif;
+  --font-geist-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }
 
 @theme inline {
