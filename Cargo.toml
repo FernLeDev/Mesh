@@ -4,6 +4,7 @@ members = [
   "crates/mesh-core",
   "crates/mesh-identity",
   "crates/mesh-monitor",
+  "crates/mesh-network",
   "crates/mesh-node",
   "apps/cli",
 ]
@@ -24,6 +25,9 @@ serde_json = "1"
 sysinfo = "0.30"
 thiserror = "1"
 uuid = { version = "1", features = ["v4", "serde"] }
+futures = "0.3"
+libp2p-identity = { version = "0.3", features = ["ed25519"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
 
 [profile.release]
  lto = true

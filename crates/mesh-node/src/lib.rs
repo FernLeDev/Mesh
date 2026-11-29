@@ -21,6 +21,8 @@ impl LocalNode {
 
     pub fn peer_id(&self) -> String { self.identity.peer_id() }
 
+    pub fn libp2p_keypair(&self) -> libp2p_identity::Keypair { self.identity.libp2p_keypair() }
+
     pub fn identity_path(&self) -> &Path { self.identity.identity_path() }
 
     pub fn data_dir(&self) -> &Path { &self.data_dir }

@@ -13,3 +13,5 @@ anyhow.workspace = true
 clap.workspace = true
 mesh-node = { path = "../../crates/mesh-node" }
 mesh-monitor = { path = "../../crates/mesh-monitor" }
+mesh-network = { path = "../../crates/mesh-network" }
+tokio.workspace = true

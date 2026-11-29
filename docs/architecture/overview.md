@@ -4,7 +4,7 @@
 
 MESH is a network of independently operated nodes. A bootstrap service may help nodes find an entry point, but it must not own task state, decide assignments, or be required for an already connected network to exchange work. All peer-supplied metadata and bytes are untrusted. Native code from peers is never executed. The desktop is a client of a local daemon, not a source of truth.
 
-Phase 1 is deliberately local-only: establish identity, sample host resources, define task-state contracts, persist local records, and expose truthful CLI diagnostics. No P2P, remote execution, or live network totals are implied until implemented.
+Phase 1 established local identity, host sampling, task-state contracts, persistence, and CLI diagnostics. Phase 2 now has an unverified first-cut network service: mDNS discovery, Kademlia routing, identify, QUIC and TCP/Noise. The service is not daemonized, multi-host tested, or connected to the web preview; no remote execution or live network totals are implied.
 
 ## Subsystem boundaries and interfaces
 
@@ -15,8 +15,7 @@ Phase 1 is deliberately local-only: establish identity, sample host resources, d
 | `mesh-monitor` | Local host sampling only | `sample_local_resources() -> LocalResources` |
 | `mesh-storage` (later) | Content-addressed objects and transfer | BLAKE3 object ID, chunk stream, verified cache |
 | `mesh-protocol` (later) | Versioned wire envelopes and limits | bounded, versioned request/response messages |
-| `mesh-discovery` (later) | mDNS and DHT discovery | discovered peer records; no central scheduler |
-| `mesh-network` (later) | Authenticated transport and peer sessions | libp2p Noise-authenticated streams over QUIC |
+| `mesh-network` | mDNS/Kademlia discovery, identify, and peer transport | stable libp2p identity; QUIC TLS and TCP Noise transports; LAN peers dialed on discovery |
 | `mesh-scheduler` (later) | Eligibility, placement, retry policy | deterministic input/output scheduling decision |
 | `mesh-runtime` (later) | Wasmtime workload sandbox | validated manifest + verified inputs -> bounded result |
 | `mesh-node` | Local composition and durable state | local identity and SQLite task records; daemon boundary |
@@ -47,7 +46,7 @@ Node identity is persisted separately from SQLite task state. SQLite uses WAL an
 
 ## Network topology
 
-The target transport is libp2p with QUIC and Noise identity, Kademlia for peer records, and mDNS for local discovery. Bootstrap peers are optional seeds only. DHT records must be bounded and expiring, with signed peer records and protection against untrusted advertised addresses. Peer exchange and reputation are advisory; neither replaces cryptographic verification or result validation.
+The initial transport uses libp2p QUIC (authenticated by its TLS-based transport) and TCP with Noise, Kademlia for routing, identify, and mDNS for local discovery. `mesh network` dials peers discovered on the LAN. No bootstrap peers are configured, and the DHT store is memory-only. Bounded/versioned task protocols, signed peer records, advertised-address policy, allow/deny controls, and multi-host tests remain required before this is a supported network service.
 
 ## Resource-aware scheduling
 
