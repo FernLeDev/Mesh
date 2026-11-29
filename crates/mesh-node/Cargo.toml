@@ -1,0 +1,12 @@
+[package]
+name = "mesh-node"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mesh-core = { path = "../mesh-core" }
+mesh-identity = { path = "../mesh-identity" }
+mesh-monitor = { path = "../mesh-monitor" }
+anyhow.workspace = true
+rusqlite = { version = "0.32", features = ["bundled"] }

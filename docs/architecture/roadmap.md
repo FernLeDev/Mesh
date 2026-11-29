@@ -1,0 +1,50 @@
+# MESH Milestones and Acceptance Criteria
+
+## Phase 1 — Local foundation (current)
+- [x] Rust workspace with explicit domain, identity, monitoring, node, and CLI crate boundaries.
+- [x] Ed25519 identity generation and stable local identity across restarts.
+- [x] Local CPU and memory sampling; no resource contribution is enabled by default.
+- [x] Task lifecycle transition validation and unit tests.
+- [x] SQLite-backed local task records with restart persistence.
+- [x] CLI reports local values and explicitly identifies unavailable network/daemon features.
+- [ ] Build and execute Rust tests in an environment with a Rust toolchain.
+
+Exit: workspace builds on supported platforms; identity and local state tests pass; no CLI status field fabricates peer/network values.
+
+## Phase 2 — Peer-to-peer networking
+- [ ] Add libp2p QUIC + Noise transport and bind authenticated peer identity.
+- [ ] Add mDNS discovery and Kademlia DHT; bootstrap peers optional.
+- [ ] Add bounded/versioned protocol, peer exchange, allow/deny policies and connection lifecycle events.
+- [ ] Two independent hosts discover and authenticate on a LAN with no coordinator.
+
+Exit: automated multi-node tests establish authenticated sessions with bootstrap disabled; disconnect/reconnect preserves stable identity.
+
+## Phase 3 — Safe distributed execution
+- [ ] Validate signed workload manifests and resource/permission limits.
+- [ ] Add Wasmtime/WASI runner with memory, fuel and wall-clock limits and no ambient host access.
+- [ ] Add content-addressed, chunked transfer with BLAKE3 integrity checks.
+- [ ] Return and verify an output from a second host.
+
+Exit: a supplied WASM test workload completes cross-host and corrupt input/output is rejected; no native peer binaries execute.
+
+## Phase 4 — Scheduling and recovery
+- [ ] Add resource policy and eligibility filtering, assignment leases, deadlines and bounded retries.
+- [ ] Persist attempt fencing/idempotency and recover state after daemon restart.
+- [ ] Add duplicate execution/result comparison policy and peer reliability observations.
+
+Exit: induced disconnect, timeout, partition, duplicate assignment, and daemon restart yield deterministic recoverable state without double-committing output.
+
+## Phase 5 — Desktop and developer API
+- [ ] Ship daemon independent of UI and a permission-restricted local API.
+- [ ] Build Tauri desktop views from actual daemon API responses only.
+- [ ] Add manifest-driven workload submit, status, cancel, and output retrieval to CLI/API.
+
+Exit: UI and CLI independently inspect/manage the same local node; stopped daemon is shown as unavailable, not replaced with demo metrics.
+
+## Phase 6 — Production hardening
+- [ ] Fuzz protocol/manifests; audit sandbox capabilities and key handling.
+- [ ] Run network simulation, load and failure recovery suites.
+- [ ] Verify resource caps and safe shutdown on Linux, macOS and Windows.
+- [ ] Document threat model, installation, key backup/recovery, and operator controls.
+
+Exit: published test results, reviewed security model, reproducible release builds, and clear supported-platform boundaries.
