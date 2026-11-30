@@ -1,7 +1,7 @@
 use anyhow::Result;
 use mesh_core::{TaskRecord, TaskState};
 use mesh_identity::NodeIdentity;
-use mesh_scheduler::{create_assignment, Assignment, SchedulerPolicy};
+use mesh_scheduler::{choose_peer, create_assignment, Assignment, PeerCapacity, ResourceRequest, SchedulerPolicy};
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use std::path::{Path, PathBuf};
 
@@ -46,6 +46,18 @@ impl LocalNode {
             Some(row) => Ok(Some((row.get(0)?, row.get(1)?))),
             None => Ok(None),
         }
+    }
+
+    pub fn assign_task_to_best_peer(
+        &self,
+        task_id: &str,
+        request: &ResourceRequest,
+        peers: &[PeerCapacity],
+        now_ms: u64,
+        policy: &SchedulerPolicy,
+    ) -> Result<Assignment> {
+        let peer = choose_peer(request, peers)?;
+        self.claim_assignment(task_id, &peer.peer_id, now_ms, policy)
     }
 
     pub fn claim_assignment(
@@ -220,7 +232,13 @@ mod tests {
             let task = node.create_local_task().unwrap();
             let task_id = task.id.to_string();
             let policy = SchedulerPolicy { max_attempts: 3, lease_duration_ms: 100, deadline_at_ms: None };
-            let first = node.claim_assignment(&task_id, "peer-a", 1000, &policy).unwrap();
+            let request = ResourceRequest { cpu_millis: 500, memory_bytes: 1024 };
+            let peers = [
+                PeerCapacity { peer_id: "peer-b".into(), available_cpu_millis: 1000, available_memory_bytes: 2048, online: true, allowed: true },
+                PeerCapacity { peer_id: "peer-a".into(), available_cpu_millis: 1000, available_memory_bytes: 2048, online: true, allowed: true },
+            ];
+            let first = node.assign_task_to_best_peer(&task_id, &request, &peers, 1000, &policy).unwrap();
+            assert_eq!(first.peer_id, "peer-a");
             assert!(node.claim_assignment(&task_id, "peer-b", 1050, &policy).is_err());
             (task_id, first.fence_token)
         };
