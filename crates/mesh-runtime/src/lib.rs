@@ -2,6 +2,9 @@ use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+mod wasi;
+pub use wasi::{ExecutionError, WasmOutput, WasmtimeRunner, MAX_CAPTURED_OUTPUT_BYTES};
+
 pub const MAX_MODULE_BYTES: u64 = 256 * 1024 * 1024;
 pub const MAX_MEMORY_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 pub const MAX_FUEL: u64 = 10_000_000_000;
