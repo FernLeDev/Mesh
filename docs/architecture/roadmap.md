@@ -27,12 +27,12 @@ Exit: automated multi-node tests establish authenticated sessions with bootstrap
 
 Exit: a supplied WASM test workload completes cross-host and corrupt input/output is rejected; no native peer binaries execute.
 
-## Phase 4 — Scheduling and recovery
-- [ ] Add resource policy and eligibility filtering, assignment leases, deadlines and bounded retries.
-- [ ] Persist attempt fencing/idempotency and recover state after daemon restart.
-- [ ] Add duplicate execution/result comparison policy and peer reliability observations.
+## Phase 4 — Scheduling and recovery (first-cut local contracts added; verification pending)
+- [x] Add deterministic resource eligibility filtering and peer selection, plus bounded assignment leases and deadline clipping.
+- [x] Persist attempt count, fencing token, assignment peer, lease expiry, retry budget, and deadline policy; reject stale results and make same-digest result commits idempotent across restart.
+- [ ] Integrate scheduler decisions with live peer capacity and task submission; add duplicate execution/result comparison policy and peer reliability observations. `LocalNode::assign_task_to_best_peer` now composes eligibility from a caller-supplied capacity snapshot with durable lease creation; the live network feed and reliability policy remain pending.
 
-Exit: induced disconnect, timeout, partition, duplicate assignment, and daemon restart yield deterministic recoverable state without double-committing output.
+Exit: induced disconnect, timeout, partition, duplicate assignment, and daemon restart yield deterministic recoverable state without double-committing output. Rust tests are pending because the toolchain is unavailable in this workspace.
 
 ## Phase 5 — Desktop and developer API
 - [ ] Ship daemon independent of UI and a permission-restricted local API.
