@@ -5,14 +5,14 @@ MESH is an open-source project for decentralised, resource-aware computing acros
 ## Current implementation
 
 - Rust workspace: `mesh-core`, `mesh-identity`, `mesh-monitor`, `mesh-network`, `mesh-runtime`, `mesh-node`, and the `mesh` CLI.
-- `mesh-runtime` foundations validate bounded versioned workload manifests, verify Ed25519 signatures, and provide BLAKE3 content-address checks. This crate does not execute WASM or transfer workloads yet.
+- `mesh-runtime` validates signed, bounded workload manifests and BLAKE3 content addresses, and can run a local WASI Preview 1 module with Wasmtime fuel, guest-memory/table/instance limits, guest-execution wall-clock interruption, and bounded stdout/stderr capture. It currently rejects workloads with declared inputs or permissions; peer transfer and cross-host execution are not implemented.
 - Locally generated Ed25519 identity, persisted per data directory and converted to a native libp2p PeerId.
 - Host-local CPU and memory sample.
 - SQLite task-record persistence and validated lifecycle states.
 - First-cut networking command with mDNS discovery, Kademlia routing, identify, QUIC, and TCP/Noise transports.
 - Web control-panel views for network, tasks, resources, architecture, roadmap, and local settings.
 
-The web preview is not connected to a running node. Rust compilation and multi-host peer discovery remain unverified; WASM execution, peer task APIs, and distributed workload transfer remain unimplemented. The control panel does not fabricate peer counts, host capacity, or task activity.
+The web preview is not connected to a running node. The Rust workspace tests pass on Linux; multi-host peer discovery and cross-platform builds remain unverified. The WASI runner is local-only and is not yet connected to a peer task protocol or distributed transfer. The control panel does not fabricate peer counts, host capacity, or task activity.
 
 ## CLI
 

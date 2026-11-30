@@ -17,7 +17,7 @@ Phase 1 established local identity, host sampling, task-state contracts, persist
 | `mesh-protocol` (later) | Versioned wire envelopes and limits | bounded, versioned request/response messages |
 | `mesh-network` | mDNS/Kademlia discovery, identify, and peer transport | stable libp2p identity; QUIC TLS and TCP Noise transports; LAN peers dialed on discovery |
 | `mesh-scheduler` (later) | Eligibility, placement, retry policy | deterministic input/output scheduling decision |
-| `mesh-runtime` (later) | Wasmtime workload sandbox | validated manifest + verified inputs -> bounded result |
+| `mesh-runtime` | Signed manifests, content verification, and local Wasmtime/WASI Preview 1 execution | validated manifest + verified module -> bounded captured output; input transfer and cross-host execution pending |
 | `mesh-node` | Local composition and durable state | local identity and SQLite task records; daemon boundary |
 | `apps/cli` | Operator/developer commands | diagnostics against the local node state |
 | `apps/desktop` (later) | Human-facing local control surface | local IPC/API client; no invented status data |
@@ -30,8 +30,8 @@ Crate dependencies flow inward: transport, storage, runtime, and CLI depend on d
 2. Authenticate transport peers before accepting protocol messages; bind claimed peer identity to the transport key.
 3. Validate message versions, lengths, manifests, paths, and quotas before allocating or persisting payloads.
 4. Sign canonical workload manifests; signature proves who submitted a manifest, not that its result is correct.
-5. Run peer workloads only in Wasmtime/WASI with explicit capabilities, fuel/instruction budget, memory ceiling, timeout, and no ambient filesystem/network/environment access.
-6. Verify input/output BLAKE3 digests. Configure deterministic re-execution or duplicate execution by trust policy before accepting remote results.
+5. The current local runner checks the Ed25519 signature and module BLAKE3 digest, then runs WASI Preview 1 with no inherited arguments/environment, preopened files, or network sockets. It bounds guest linear memory, tables, instances, fuel, execution wall time, and captured stdout/stderr; WASI clocks and randomness remain available.
+6. Input transfer and host permission grants are not implemented; the runner rejects manifests declaring inputs or permissions. A valid signature proves integrity under the claimed key, not signer authorization. Callers must apply a trust policy before execution. The wall-clock deadline does not cover synchronous module compilation, and Wasmtime currently runs in the node process; use process-level isolation and bound compilation separately before treating this as a production security boundary.
 7. Do not expose host paths, secrets, environment values, unrestricted native execution, or daemon control to workload code.
 
 ## Task lifecycle

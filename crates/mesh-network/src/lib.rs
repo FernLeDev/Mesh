@@ -16,7 +16,7 @@ struct MeshBehaviour {
 pub async fn run(identity: libp2p_identity::Keypair) -> Result<()> {
     let mut swarm = SwarmBuilder::with_existing_identity(identity)
         .with_tokio()
-        .with_tcp(tcp::Config::default(), noise::Config::new, yamux::Config::default())
+        .with_tcp(tcp::Config::default(), noise::Config::new, || yamux::Config::default())
         .context("configuring authenticated TCP transport")?
         .with_quic()
         .with_behaviour(|key| {
