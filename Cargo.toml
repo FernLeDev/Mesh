@@ -5,6 +5,7 @@ members = [
   "crates/mesh-identity",
   "crates/mesh-monitor",
   "crates/mesh-network",
+  "crates/mesh-runtime",
   "crates/mesh-node",
   "apps/cli",
 ]
@@ -17,6 +18,7 @@ repository = ""
 
 [workspace.dependencies]
 anyhow = "1"
+blake3 = "1"
 clap = { version = "4", features = ["derive", "env"] }
 ed25519-dalek = { version = "2", features = ["rand_core"] }
 rand = "0.8"

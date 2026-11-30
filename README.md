@@ -4,14 +4,15 @@ MESH is an open-source project for decentralised, resource-aware computing acros
 
 ## Current implementation
 
-- Rust workspace: `mesh-core`, `mesh-identity`, `mesh-monitor`, `mesh-network`, `mesh-node`, and the `mesh` CLI.
+- Rust workspace: `mesh-core`, `mesh-identity`, `mesh-monitor`, `mesh-network`, `mesh-runtime`, `mesh-node`, and the `mesh` CLI.
+- `mesh-runtime` foundations validate bounded versioned workload manifests, verify Ed25519 signatures, and provide BLAKE3 content-address checks. This crate does not execute WASM or transfer workloads yet.
 - Locally generated Ed25519 identity, persisted per data directory and converted to a native libp2p PeerId.
 - Host-local CPU and memory sample.
 - SQLite task-record persistence and validated lifecycle states.
 - First-cut networking command with mDNS discovery, Kademlia routing, identify, QUIC, and TCP/Noise transports.
 - Web control-panel views for network, tasks, resources, architecture, roadmap, and local settings.
 
-The web preview is not connected to a running node. Rust compilation, multi-host peer discovery, task APIs, and distributed workload execution remain unverified or unimplemented; the control panel does not fabricate peer counts, host capacity, or task activity.
+The web preview is not connected to a running node. Rust compilation and multi-host peer discovery remain unverified; WASM execution, peer task APIs, and distributed workload transfer remain unimplemented. The control panel does not fabricate peer counts, host capacity, or task activity.
 
 ## CLI
 
