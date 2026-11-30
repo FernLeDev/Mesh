@@ -1,19 +1,19 @@
 # MESH Milestones and Acceptance Criteria
 
-## Phase 1 — Local foundation (current)
+## Phase 1 — Local foundation (verification pending)
 - [x] Rust workspace with explicit domain, identity, monitoring, node, and CLI crate boundaries.
 - [x] Ed25519 identity generation and stable local identity across restarts.
 - [x] Local CPU and memory sampling; no resource contribution is enabled by default.
 - [x] Task lifecycle transition validation and unit tests.
 - [x] SQLite-backed local task records with restart persistence.
-- [x] CLI reports local values and explicitly identifies unavailable network/daemon features.
+- [x] CLI reports local values and distinguishes source availability from a running network or daemon.
 - [ ] Build and execute Rust tests in an environment with a Rust toolchain.
 
-Exit: workspace builds on supported platforms; identity and local state tests pass; no CLI status field fabricates peer/network values.
+Exit: workspace builds on supported platforms; identity and local state tests pass; no CLI status field fabricates peer/network values. Rust toolchain unavailable in the current workspace; this exit remains unverified.
 
-## Phase 2 — Peer-to-peer networking
-- [ ] Add libp2p QUIC + Noise transport and bind authenticated peer identity.
-- [ ] Add mDNS discovery and Kademlia DHT; bootstrap peers optional.
+## Phase 2 — Peer-to-peer networking (first-cut source added; verification pending)
+- [ ] Add libp2p QUIC transport and TCP/Noise fallback, both bound to the persisted Ed25519 identity.
+- [ ] Add mDNS discovery and Kademlia routing; bootstrap peers remain optional.
 - [ ] Add bounded/versioned protocol, peer exchange, allow/deny policies and connection lifecycle events.
 - [ ] Two independent hosts discover and authenticate on a LAN with no coordinator.
 

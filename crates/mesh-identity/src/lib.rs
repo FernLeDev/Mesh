@@ -46,7 +46,12 @@ impl NodeIdentity {
     }
 
     pub fn peer_id(&self) -> String {
-        format!("mesh:{}", hex(&self.signing_key.verifying_key().to_bytes()))
+        self.libp2p_keypair().public().to_peer_id().to_string()
+    }
+
+    pub fn libp2p_keypair(&self) -> libp2p_identity::Keypair {
+        libp2p_identity::Keypair::ed25519_from_bytes(self.signing_key.to_bytes())
+            .expect("a 32-byte Ed25519 secret is a valid libp2p key")
     }
 
     pub fn public_key(&self) -> VerifyingKey {
@@ -56,16 +61,6 @@ impl NodeIdentity {
     pub fn identity_path(&self) -> &Path {
         &self.path
     }
-}
-
-fn hex(bytes: &[u8]) -> String {
-    const DIGITS: &[u8; 16] = b"0123456789abcdef";
-    let mut output = String::with_capacity(bytes.len() * 2);
-    for byte in bytes {
-        output.push(DIGITS[(byte >> 4) as usize] as char);
-        output.push(DIGITS[(byte & 0x0f) as usize] as char);
-    }
-    output
 }
 
 #[cfg(test)]
@@ -92,7 +87,12 @@ mod tests {
         let original = [7u8; 32];
         fs::write(&path, original).unwrap();
         let loaded = NodeIdentity::load_or_create(&path).unwrap();
-        assert_eq!(loaded.peer_id(), format!("mesh:{}", hex(&SigningKey::from_bytes(&original).verifying_key().to_bytes())));
+        let expected = libp2p_identity::Keypair::ed25519_from_bytes(original)
+            .unwrap()
+            .public()
+            .to_peer_id()
+            .to_string();
+        assert_eq!(loaded.peer_id(), expected);
         let _ = fs::remove_dir_all(dir);
     }
 }

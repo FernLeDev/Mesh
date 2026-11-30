@@ -21,7 +21,9 @@ enum Command {
     Identity,
     /// Sample local CPU and memory information.
     Resources,
-    /// List known network peers (empty until peer networking is implemented).
+    /// Start authenticated peer networking and LAN discovery.
+    Network,
+    /// List peer state available to this short-lived CLI process.
     Peers,
     /// List locally persisted task records.
     Tasks,
@@ -29,8 +31,9 @@ enum Command {
     Task { id: String },
 }
 
-fn main() -> ExitCode {
-    match run() {
+#[tokio::main]
+async fn main() -> ExitCode {
+    match run().await {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("mesh: {error:#}");
@@ -39,7 +42,7 @@ fn main() -> ExitCode {
     }
 }
 
-fn run() -> Result<()> {
+async fn run() -> Result<()> {
     let cli = Cli::parse();
     let data_dir = cli.data_dir.unwrap_or_else(default_data_dir);
     let node = LocalNode::open(&data_dir).context("opening local node state")?;
@@ -49,8 +52,8 @@ fn run() -> Result<()> {
             println!("Node identity: {}", node.peer_id());
             println!("Identity file: {}", node.identity_path().display());
             println!("Local state:   {}", node.state_store_path().display());
-            println!("Peers:         0 (P2P transport not implemented)");
-            println!("Daemon:        not running (daemon service not implemented)");
+            println!("Network:       available via `mesh network` (not running)");
+            println!("Daemon:        not running (desktop API not implemented)");
             println!("Tasks stored:  {}", node.task_count()?);
         }
         Command::Identity => {
@@ -66,7 +69,8 @@ fn run() -> Result<()> {
             println!("Memory free:    {}", format_bytes(sample.available_memory_bytes));
             println!("Note: resource contribution limits are not implemented; no remote work is run.");
         }
-        Command::Peers => println!("No peer transport is implemented; there are no connected peers."),
+        Command::Network => mesh_network::run(node.libp2p_keypair()).await?,
+        Command::Peers => println!("This CLI invocation has no running peer session. Start `mesh network` to discover LAN peers."),
         Command::Tasks => {
             let tasks = node.tasks()?;
             if tasks.is_empty() {
