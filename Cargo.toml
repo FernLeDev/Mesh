@@ -6,6 +6,7 @@ members = [
   "crates/mesh-monitor",
   "crates/mesh-network",
   "crates/mesh-runtime",
+  "crates/mesh-scheduler",
   "crates/mesh-node",
   "apps/cli",
 ]

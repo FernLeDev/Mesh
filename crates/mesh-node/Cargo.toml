@@ -9,5 +9,6 @@ mesh-core = { path = "../mesh-core" }
 mesh-identity = { path = "../mesh-identity" }
 libp2p-identity.workspace = true
 mesh-monitor = { path = "../mesh-monitor" }
+mesh-scheduler = { path = "../mesh-scheduler" }
 anyhow.workspace = true
 rusqlite = { version = "0.32", features = ["bundled"] }

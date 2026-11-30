@@ -16,7 +16,7 @@ Phase 1 established local identity, host sampling, task-state contracts, persist
 | `mesh-storage` (later) | Content-addressed objects and transfer | BLAKE3 object ID, chunk stream, verified cache |
 | `mesh-protocol` (later) | Versioned wire envelopes and limits | bounded, versioned request/response messages |
 | `mesh-network` | mDNS/Kademlia discovery, identify, and peer transport | stable libp2p identity; QUIC TLS and TCP Noise transports; LAN peers dialed on discovery |
-| `mesh-scheduler` (later) | Eligibility, placement, retry policy | deterministic input/output scheduling decision |
+| `mesh-scheduler` | Resource eligibility, deterministic peer choice, assignment lease policy | bounded lease and deadline calculations; durable fencing and commit checks composed by `mesh-node` |
 | `mesh-runtime` | Signed manifests, content verification, and local Wasmtime/WASI Preview 1 execution | validated manifest + verified module -> bounded captured output; input transfer and cross-host execution pending |
 | `mesh-node` | Local composition and durable state | local identity and SQLite task records; daemon boundary |
 | `apps/cli` | Operator/developer commands | diagnostics against the local node state |

@@ -7,9 +7,9 @@ const navItems = ['Overview', 'Network', 'Tasks', 'Resources', 'Architecture', '
 
 const milestones = [
   { number: '01', name: 'Local foundation', detail: 'Identity · resources · durable state', state: 'verification' },
-  { number: '02', name: 'Peer networking', detail: 'mDNS · Kademlia · QUIC and Noise transports', state: 'active' },
-  { number: '03', name: 'Safe execution', detail: 'WASM · content-addressed transfer', state: 'queued' },
-  { number: '04', name: 'Scheduling & recovery', detail: 'Placement · retries · idempotency', state: 'queued' },
+  { number: '02', name: 'Peer networking', detail: 'mDNS · Kademlia · QUIC and Noise transports', state: 'verification' },
+  { number: '03', name: 'Safe execution', detail: 'Local WASI runner · cross-host transfer pending', state: 'verification' },
+  { number: '04', name: 'Scheduling & recovery', detail: 'Eligibility · fenced leases · bounded retries', state: 'active' },
   { number: '05', name: 'Desktop & developer API', detail: 'Daemon IPC · Tauri · workload tooling', state: 'queued' },
   { number: '06', name: 'Production hardening', detail: 'Security review · cross-platform tests', state: 'queued' },
 ]
@@ -19,8 +19,9 @@ const components = [
   { name: 'Resource monitor', crate: 'mesh-monitor', copy: 'Samples local CPU and memory. Contribution limits are not active yet.', state: 'implemented' },
   { name: 'Task lifecycle', crate: 'mesh-core', copy: 'Typed task states with checked transitions and retry accounting.', state: 'implemented' },
   { name: 'Local state', crate: 'mesh-node', copy: 'SQLite task records survive process restarts.', state: 'implemented' },
-  { name: 'Peer transport', crate: 'mesh-network', copy: 'mDNS discovery, Kademlia routing, identify, QUIC and TCP/Noise source added; Rust build not verified.', state: 'in-progress' },
-  { name: 'WASM runtime', crate: 'mesh-runtime · planned', copy: 'No remote or local workload execution is enabled yet.', state: 'planned' },
+  { name: 'Peer transport', crate: 'mesh-network', copy: 'mDNS discovery, Kademlia routing, identify, QUIC and TCP/Noise source added; multi-host behavior remains unverified.', state: 'in-progress' },
+  { name: 'WASM runtime', crate: 'mesh-runtime', copy: 'Local Wasmtime/WASI runner verifies signed manifests and module hashes with bounded guest resources and output.', state: 'implemented' },
+  { name: 'Scheduler', crate: 'mesh-scheduler', copy: 'Deterministic eligibility, durable assignment leases, fencing tokens, deadlines, and retry budgets.', state: 'in-progress' },
 ]
 
 function Mark({ className = '' }: { className?: string }) {
@@ -53,7 +54,7 @@ export function ProjectOverview() {
           {navItems.map((item, index) => <a key={item} href={`#${item.toLowerCase()}`} aria-current={active === item ? 'location' : undefined} className={active === item ? 'selected' : ''} onClick={() => setActive(item)}><span className="nav-index">0{index + 1}</span>{item}</a>)}
         </nav>
         <div className="sidebar-bottom">
-          <div className="phase-indicator"><span className="phase-dot" /><div><strong>PHASE 02 / 06</strong><small>LAN discovery · unverified</small></div></div>
+          <div className="phase-indicator"><span className="phase-dot" /><div><strong>PHASE 04 / 06</strong><small>Scheduling · first cut</small></div></div>
           <p>Decentralised by design.<br />Honest about what exists.</p>
           <span className="version-tag">ENGINEERING PREVIEW · 0.1.0</span>
         </div>
@@ -94,8 +95,8 @@ export function ProjectOverview() {
 
         <section className="truth-banner" aria-label="Implementation status notice">
           <div className="truth-icon">i</div>
-          <div><strong>Networking source added — not a verified or running node.</strong><p>The CLI now has an mDNS/Kademlia discovery service with authenticated QUIC and TCP/Noise transports. Rust compilation, multi-host discovery, daemon IPC, and workload execution remain unverified or unimplemented.</p></div>
-          <span className="truth-status">PHASE 02 · SOURCE</span>
+          <div><strong>Local execution and scheduler foundations added — not a live distributed node.</strong><p>A bounded Wasmtime/WASI runner verifies signed manifests and module hashes. The scheduler now has deterministic peer eligibility, durable assignment leases, fencing tokens, and bounded retries. Multi-host behavior, cross-host workload transfer, daemon IPC, and Rust verification of this scheduler change remain incomplete.</p></div>
+          <span className="truth-status">PHASE 04 · IN DEVELOPMENT</span>
         </section>
 
         <section className="section-block" id="architecture">
@@ -105,7 +106,7 @@ export function ProjectOverview() {
 
         <section className="section-block roadmap-section" id="roadmap">
           <div className="section-heading"><div><div className="section-kicker">DELIVERY SEQUENCE <span>03</span></div><h2>Proof before polish.</h2></div><p>Acceptance is measured across real nodes. The first network milestone is two computers finding and authenticating one another on a LAN.</p></div>
-          <div className="roadmap-list">{milestones.map((milestone) => <article key={milestone.number} className={`roadmap-row ${milestone.state}`}><span className="roadmap-number">{milestone.number}</span><div className="roadmap-content"><h3>{milestone.name}</h3><p>{milestone.detail}</p></div><span className="roadmap-state">{milestone.state === 'active' ? 'IN DEVELOPMENT' : milestone.state === 'verification' ? 'NEEDS RUST TESTS' : 'NOT STARTED'}</span><span className="roadmap-chevron" aria-hidden="true">↗</span></article>)}</div>
+          <div className="roadmap-list">{milestones.map((milestone) => <article key={milestone.number} className={`roadmap-row ${milestone.state}`}><span className="roadmap-number">{milestone.number}</span><div className="roadmap-content"><h3>{milestone.name}</h3><p>{milestone.detail}</p></div><span className="roadmap-state">{milestone.state === 'active' ? 'IN DEVELOPMENT' : milestone.state === 'verification' ? 'VERIFY / INCOMPLETE' : 'NOT STARTED'}</span><span className="roadmap-chevron" aria-hidden="true">↗</span></article>)}</div>
         </section>
 
         <footer className="mesh-footer"><a href="#overview" className="footer-brand"><Mark /> MESH</a><span>Open engineering project · Peer discovery in development</span><a href="https://github.com/FernLeDev/Mesh" target="_blank" rel="noreferrer">Repository <span aria-hidden="true">↗</span></a></footer>
