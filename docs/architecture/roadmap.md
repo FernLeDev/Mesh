@@ -19,10 +19,10 @@ Exit: workspace builds on supported platforms; identity and local state tests pa
 
 Exit: automated multi-node tests establish authenticated sessions with bootstrap disabled; disconnect/reconnect preserves stable identity.
 
-## Phase 3 — Safe distributed execution
-- [ ] Validate signed workload manifests and resource/permission limits.
-- [ ] Add Wasmtime/WASI runner with memory, fuel and wall-clock limits and no ambient host access.
-- [ ] Add content-addressed, chunked transfer with BLAKE3 integrity checks.
+## Phase 3 — Safe distributed execution (foundations added; runner and transport pending)
+- [x] Add strict versioned manifest validation, bounded resource limits, explicit permission declarations, Ed25519 signatures, and BLAKE3 content-integrity primitives in `mesh-runtime`.
+- [ ] Enforce module byte limits at ingestion and add a Wasmtime/WASI runner with memory, fuel and wall-clock limits and no ambient host access.
+- [ ] Add peer-to-peer chunked transfer with BLAKE3 integrity checks and resumability.
 - [ ] Return and verify an output from a second host.
 
 Exit: a supplied WASM test workload completes cross-host and corrupt input/output is rejected; no native peer binaries execute.
